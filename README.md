@@ -1,4 +1,4 @@
-ExoCLASS+DarkHistory (ExoCLASS-DH)  {#mainpage}
+ExoCLASS+DarkHistory (ExoCLASS-DH)
 ========
 
 ExoCLASS-DH is a version of the Boltzmann code [CLASS](https://github.com/lesgourg/class_public)
@@ -16,7 +16,7 @@ Installing ExoCLASS-DH
 
 ```bash
 git clone --recurse-submodules https://github.com/wenzerq/ExoCLASS-DH
-cd ExoCLASS_perso
+cd ExoCLASS_DH
 ```
 
 If you already cloned without `--recurse-submodules`, run:
