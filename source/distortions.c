@@ -812,9 +812,9 @@ int distortions_compute_branching_ratios(struct precision * ppr,
       for (index_k=0; index_k<psd->sd_PCA_size; ++index_k){
         psd->br_table[psd->index_type_PCA+index_k][index_z] = f_E[index_k];
       }
+      psd->br_table[psd->index_type_residuals][index_z] = 0;
 
     }
-    psd->br_table[psd->index_type_residuals][index_z] = 0;
 
     /* Free space allocated in distortions_read_br_data */
     class_call(distortions_free_br_data(psd),
@@ -855,7 +855,7 @@ int distortions_compute_heating_rate(struct precision* ppr,
   int last_index_back,last_index_thermo;
   double *pvecback;
   double * pvecthermo;
-  double heat;
+  double heat, heat_exotic;
   double H, a, rho_g;
 
   if (psd->include_only_exotic == _FALSE_) {
@@ -925,6 +925,7 @@ int distortions_compute_heating_rate(struct precision* ppr,
       rho_g = pvecback[pba->index_bg_rho_g]*_Jm3_over_Mpc2_;        // [J/m^3]
 
       heat = 0;
+      heat_exotic = 0;
       /** Import heat from non-injection structure */
       if (psd->include_only_exotic == _FALSE_) {
         class_call(noninjection_photon_heating_at_z(pni,
@@ -940,7 +941,8 @@ int distortions_compute_heating_rate(struct precision* ppr,
                                              psd->z[index_z]),
                    pin->error_message,
                    psd->error_message);
-        heat += pin->pvecdeposition[pin->index_dep_heat];
+        heat_exotic = pin->pvecdeposition[pin->index_dep_heat];
+        heat += heat_exotic;
         // printf("heat %e z %e\n",heat,1/a);
       }
 
@@ -977,6 +979,11 @@ int distortions_compute_heating_rate(struct precision* ppr,
          // printf("psd->z[index_z] %e dT %e\n",psd->z[index_z],dT,s );
          /* dy/dz */
          psd->exact_integrand_y[index_z] = 4. * thetae * dtaudz;
+
+         /* While tight coupling approximation is assumed, we count the heating induced distortion from the heating rate directly. It is not included in dT and therefore there is no double counting. */
+         if (psd->z[index_z] > ppr->recfast_z_He_1 + ppr->recfast_delta_z_He_1) {
+           psd->exact_integrand_y[index_z] += heat_exotic*a/(H*rho_g);
+         }
         // psd->exact_integrand_y[index_z] = 4*(pvecthermo[pth->index_th_Tb]-pba->T_cmb*(1+psd->z[index_z]))* _sigma_/_m_e_/_c_ * pvecthermo[pth->index_th_xe]*pth->n_e*pow(1.+psd->z[index_z],3)*a/H;
       }
 
