@@ -4259,11 +4259,15 @@ int input_read_parameters_injection(struct file_content * pfc,
       strcat(pth->command_DH," --reion_rs "); //help="Redshift at which reionization effects turn on", type=float)
       strcat(pth->command_DH,string2);
     }
-    class_call(parser_read_double(pfc,"reion_method",&param3,&flag3,errmsg),
+    class_call(parser_read_string(pfc,"reion_method",&string2,&flag1,errmsg),
                errmsg,
                errmsg);
-    if(flag3 == _TRUE_){
-      sprintf(string2,"%g",param3);
+    if (flag1 == _TRUE_){
+      class_test(strcmp(string2,"Puchwein") != 0 && strcmp(string2,"early") != 0 &&
+                 strcmp(string2,"middle") != 0 && strcmp(string2,"late") != 0,
+                 errmsg,
+                 "reion_method = '%s' not recognised; options are Puchwein, early, middle, late",
+                 string2);
       strcat(pth->command_DH," --reion_method "); //help="Reionization model, options are {'Puchwein', 'early', 'middle', 'late'}", default='Puchwein')
       strcat(pth->command_DH,string2);
     }
